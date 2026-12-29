@@ -1,6 +1,6 @@
 html.mq-lock,html.mq-lock body{overflow:hidden;overscroll-behavior:none}
 html.mq-lock{scrollbar-gutter:stable}
-.mq-dialog{--ink:#19382e;--line:#cccac0;--gold:#b3946d;--pad:42px;position:fixed;inset:0;box-sizing:border-box;margin:auto;width:min(650px,94vw);height:auto;max-width:100%;max-height:100vh;max-height:100dvh;padding:0;overflow:hidden;border:0;border-radius:5px;background:#f7f5ef;color:#211e1a;font:400 15px/1.45 Manrope,sans-serif;text-align:left;box-shadow:0 14px 68px #04181230}
+.mq-dialog{--ink:#19382e;--line:#cccac0;--gold:#b3946d;--pad:42px;position:fixed;inset:0;box-sizing:border-box;margin:auto;width:min(650px,94vw);height:fit-content;max-width:100%;max-height:100vh;max-height:100dvh;padding:0;overflow:hidden;border:0;border-radius:5px;background:#f7f5ef;color:#211e1a;font:400 15px/1.45 Manrope,sans-serif;text-align:left;box-shadow:0 14px 68px #04181230}
 .mq-dialog:not([open]),.mq-dialog [hidden]{display:none!important}
 .mq-dialog::backdrop{background:#0c1711aa}
 .mq-dialog *{box-sizing:border-box}
@@ -83,6 +83,6 @@ html.mq-lock{scrollbar-gutter:stable}
 }
 .mq-dialog .mq-hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 @media(min-width:651px){
-  .mq-dialog.mq-wizard .mq-wrap{height:min(640px,92vh);height:min(640px,92dvh)}
+  .mq-dialog.mq-wizard,.mq-dialog.mq-wizard .mq-wrap{height:min(640px,92vh);height:min(640px,92dvh)}
   .mq-dialog.mq-wizard .mq-page{flex:1}
 }
