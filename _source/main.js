@@ -19,9 +19,14 @@
  skin();
  window.addEventListener('scroll',skin,{passive:true});
  window.addEventListener('pageshow',e=>{skin();if(e.persisted&&Q.sync)Q.sync()});
- burger.onclick=()=>menu(!header.classList.contains('menu-open'));
+ burger.onclick=e=>{
+   const open=!header.classList.contains('menu-open');
+   menu(open);
+   if(open&&!e.detail)$('#navigation a').focus();
+ };
+ document.addEventListener('focusin',e=>{if(!header.contains(e.target)&&header.classList.contains('menu-open'))menu(false)});
  document.addEventListener('click',e=>{if(header.classList.contains('menu-open')&&!burger.contains(e.target))menu(false)});
- window.addEventListener('resize',()=>{if(innerWidth>965&&header.classList.contains('menu-open'))menu(false)});
+ window.addEventListener('resize',()=>{if(innerWidth>1070&&header.classList.contains('menu-open'))menu(false)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&header.classList.contains('menu-open')){menu(false);burger.focus()}});
  all('[data-quote]').forEach(el=>el.onclick=()=>Q.open());
  all('[data-project]').forEach(el=>el.onclick=()=>Q.project());
@@ -71,6 +76,7 @@
      const active=selected(c);
      el.setAttribute('aria-pressed',String(active));
      if(el.classList.contains('full-category')){
+       el.nextElementSibling.hidden=active;
        el.firstChild.textContent=active?'Открыть мой проект ':'Весь раздел в проект ';
      }else{
        el.setAttribute('aria-label',(active?'В проекте — ':'Добавить в проект — ')+c.title);
@@ -84,6 +90,14 @@
    });
    const gallery=$('.gallery');
    if(gallery){
+     const guide=$('#selection-guide');
+     const copy=[
+       'Сохраните раздел закладкой или откройте его, чтобы выбрать отдельные предметы.',
+       'Для дома в начале каталога — мебель для гостиной и спальни. Мы учтём ваш выбор в заявке.',
+       'Для дизайн-проекта начнём с отделки и света. Мы учтём ваш выбор в заявке.',
+       'Для коммерческого объекта сначала покажем столы, стулья и освещение. Мы учтём ваш выбор в заявке.'
+     ][type];
+     if(guide.textContent!==copy)guide.textContent=copy;
      const ids=['sofas','tables','beds','lights','finishes','bath'];
      const priority=[ids, ['sofas','beds','tables','lights','bath','finishes'],['finishes','lights','bath','sofas','tables','beds'],['tables','lights','sofas','finishes','beds','bath']][type]||ids;
      const order=priority.map(id=>document.getElementById(id)).filter(Boolean);
@@ -101,15 +115,35 @@
 
  if(isHome){
    const scenes=all('.slide'),hero=$('.hero'),play=$('#play');
-   let current=0,timer,paused=reduce.matches,visible=true;
+   const target=$('.object-link'),stage=$('.scenes');
+   function updateTarget(i){
+     const key=['sofas','tables','beds','bath'][i], cat=group(key);
+     target.hidden=!cat;
+     if(!cat)return;
+     target.href=base+'catalog/'+key+'.html';
+     target.setAttribute('aria-label','Открыть раздел «'+cat.title+'»');
+     $('#scene-product').textContent=cat.title;
+   }
+   updateTarget(0);
+   let current=0,timer,paused=reduce.matches,visible=true,hover=false;
    function schedule(){
      clearTimeout(timer);
-     if(!paused&&visible&&!document.hidden&&!$('dialog[open]'))timer=setTimeout(()=>show(current+1),9400);
+     if(!paused&&!hover&&visible&&!document.hidden&&!$('dialog[open]'))timer=setTimeout(()=>show(current+1),11200);
    }
    function show(n){
      const next=(n+scenes.length)%scenes.length;
-     if(!scenes[next].naturalWidth){schedule();return}
+     if(!scenes[next].naturalWidth){
+       const requested=scenes[next];
+       if(!requested.complete){
+         requested.fetchPriority='high';
+         requested.onload=()=>{requested.onload=null;show(next)};
+       }
+       schedule();return
+     }
+     scenes.forEach(img=>img.onload=null);
      current=next;
+     stage.dataset.slide=String(current);
+     updateTarget(current);
      scenes.forEach((img,i)=>{img.classList.toggle('current',i===current);img.setAttribute('aria-hidden',String(i!==current))});
      $('#num').textContent='0'+(current+1);
      $('#room').textContent=['Гостиная','Столовая','Спальня','Ванная'][current];
@@ -122,6 +156,20 @@
      schedule();
    }
    pause(paused);
+   function hold(on){hover=on;schedule()}
+   target.addEventListener('mouseenter',()=>hold(true));
+   target.addEventListener('mouseleave',()=>hold(false));
+   target.addEventListener('focus',()=>hold(true));
+   target.addEventListener('blur',()=>hold(false));
+   if(reduce.addEventListener)reduce.addEventListener('change',e=>{if(e.matches)pause(true)});
+   let touch=null;
+   stage.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
+   stage.addEventListener('touchend',e=>{
+     if(!touch)return;
+     const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
+     if(Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)*1.8)show(current+(dx<0?1:-1));
+     touch=null;
+   },{passive:true});
    $('#prev').onclick=()=>show(current-1);
    $('#next').onclick=()=>show(current+1);
    play.onclick=()=>pause(!paused);
@@ -131,19 +179,7 @@
    if(window.IntersectionObserver){
      const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()});
      observer.observe(hero);
-     const counters=new IntersectionObserver(([entry])=>{
-       if(!entry.isIntersecting||reduce.matches)return;
-       counters.disconnect();
-       const nums=all('[data-n]');
-       const start=performance.now();
-       function frame(t){
-         const p=Math.min(1,(t-start)/960);
-         nums.forEach(el=>el.textContent=Math.round(Number(el.dataset.n)*(1-(1-p)**3)));
-         if(p<1)requestAnimationFrame(frame);
-       }
-       requestAnimationFrame(frame);
-     });
-     counters.observe($('#facts'));
+
    }
  }
  function tick(){
@@ -155,6 +191,7 @@
  function link(node,href,text){
    const a=document.createElement('a');a.href=href;a.textContent=text;node.append(a);return a;
  }
+ if(Object.values(M.contacts).some(Boolean))$('[data-reach]').textContent='Контакты';
  const channels=[['instagram','Instagram'],['telegram','Telegram'],['whatsapp','WhatsApp']].filter(([key])=>/^https:\/\//.test(M.contacts[key]));
  all('[data-contacts]').forEach(el=>{
    const c=M.contacts;

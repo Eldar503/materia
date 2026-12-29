@@ -12,7 +12,8 @@
   const items = new Set(Array.isArray(saved.items) ? saved.items.filter(x => known.has(x)) : []);
   const draft = read('sessionStorage','materiaDraft');
   let type = [1,2,3].includes(saved.type) ? saved.type : 0;
-  let step = 0, previous = 0, file = null, busy = false, opener, downOutside = false;
+  let step = 0, fromList = false, editing = false, file = null, busy = false, opener, downOutside = false;
+  let removed = [];
   let id = draft.id || '', sent = false;
   const dialog = document.createElement('dialog');
   dialog.className = 'mq-dialog';
@@ -50,12 +51,14 @@
             ${input('deadline','Желаемый срок','Например, к сентябрю')}
             <label class="mq-field">Комментарий<textarea name="comment" rows="1" maxlength="4000" placeholder="Стиль, размеры, пожелания"></textarea></label>
           </div>
+          ${endpoint ? '' : '<p class="mq-note mq-local">В конце скачайте или скопируйте заявку и отправьте её менеджеру в мессенджере.</p>'}
         </div>
         <div data-mq="2">
           <div class="mq-cats" role="group" aria-label="Категории">
-            ${categories.map(c=>'<button type="button"><i></i>'+c.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</button>').join('')}
+            ${categories.map(c=>'<button type="button"><i></i>'+c.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'<small class="mq-quantity" hidden></small></button>').join('')}
           </div>
           <button type="button" class="mq-edit"></button>
+          <button type="button" class="mq-undo" hidden>Вернуть удалённое</button>
           <p class="mq-label">Бюджет</p>
           <div class="mq-prices" role="group" aria-label="Бюджет">
             ${budgets.map(b=>'<button type="button">'+b+'</button>').join('')}
@@ -142,7 +145,15 @@
   function update(){
     all('.mq-types button').forEach((b,i)=>b.setAttribute('aria-pressed',String(type===i+1)));
     all('.mq-prices button').forEach((b,i)=>b.setAttribute('aria-pressed',String(budget===budgets[i])));
-    all('.mq-cats button').forEach((b,i)=>b.setAttribute('aria-pressed',String(included(categories[i]))));
+    all('.mq-cats button').forEach((b,i)=>{
+      const group=categories[i], count=group.items.filter(x=>items.has(x)).length;
+      const badge=b.querySelector('.mq-quantity');
+      badge.hidden=!count;
+      badge.textContent=count?count+'/'+group.items.length:'';
+      b.setAttribute('aria-pressed',String(included(group)));
+      b.setAttribute('aria-label',count?group.title+', выбрано '+count+' из '+group.items.length:group.title);
+    });
+    $('.mq-undo').hidden=!removed.length;
     $('.mq-edit').textContent=items.size?countText()+' · Изменить':'Выбрать позиции в каталоге';
     $('.mq-attach span').textContent=file?file.name:'Прикрепить проект';
     $('.mq-remove').hidden=!file;
@@ -167,16 +178,17 @@
       });
     }
     const local=step===3&&!endpoint;
-    $('.mq-next span').textContent=step===0?(previous===2?'Продолжить':'Получить расчёт'):step===3?(endpoint?'Отправить заявку':file?'Скачать ZIP':'Скачать заявку'):step===4?'Закрыть':'Далее';
-    $('.mq-back').hidden=step===4||(!step&&!previous)||(step===1&&!previous);
+    $('.mq-next span').textContent=step===0?(editing?'Продолжить':'Получить расчёт'):step===3?(endpoint?'Отправить заявку':file?'Скачать ZIP':'Скачать заявку'):step===4?'Закрыть':'Далее';
+    $('.mq-back').hidden=step===4||(step===0&&!editing)||(step===1&&!fromList);
     $('.mq-copy').hidden=!local||!navigator.clipboard;
     $('.mq-share').hidden=!local||!navigator.share||(file&&(!navigator.canShare||!navigator.canShare({files:[file]})));
   }
   function page(n){
     step=n;
+    removed=[];
     dialog.classList.toggle('mq-wizard', n>=1&&n<=3);
     $('.mq-steps').textContent=n>=1&&n<=3?'Шаг '+n+' из 3':'';
-    $('.mq-progress i').style.width=(n||3)*100/3+'%';
+    $('.mq-progress i').style.width=Math.min(n||3,3)*100/3+'%';
     $('#mq-title').textContent=['Мой проект','Расскажите об объекте','Что нужно подобрать?','Как с вами связаться?','Спасибо за заявку'][n];
     all('[data-mq]').forEach(section=>section.hidden=Number(section.dataset.mq)!==n);
     update();
@@ -192,13 +204,21 @@
   }
   function start(n=1){
     if(busy)return;
-    previous=0;
+    fromList=n===0;
+    editing=false;
     page(sent?4:[0,1,2,3].includes(n)?n:1);
   }
   function close(){
     if(busy)return;
     dialog.close();
     document.documentElement.classList.remove('mq-lock');
+    if(sent){
+      sent=false;
+      items.clear();
+      type=0;
+      projectChange();
+      try {sessionStorage.removeItem('materiaDraft')} catch {}
+    }
     if(opener&&opener.isConnected)opener.focus({preventScroll:true});
   }
   $('.mq-close').onclick=close;
@@ -207,13 +227,26 @@
   dialog.addEventListener('pointerdown',e=>{downOutside=e.target===dialog});
   dialog.addEventListener('click',e=>{if(e.target===dialog&&downOutside)close()});
   $('.mq-back').onclick=()=>{
-    if(step===0){previous=0;page(2)}
-    else if(step===1){previous=0;page(0)}
+    if(step===0){editing=false;page(2)}
+    else if(step===1)page(0);
     else page(step-1);
   };
-  $('.mq-edit').onclick=()=>{previous=2;page(0)};
+  $('.mq-edit').onclick=()=>{editing=true;page(0)};
   all('.mq-types button').forEach((b,i)=>b.onclick=()=>setType(i+1));
-  all('.mq-cats button').forEach((b,i)=>b.onclick=()=>select(categories[i].title));
+  all('.mq-cats button').forEach((b,i)=>b.onclick=()=>{
+    const group=categories[i];
+    removed=[group.title,...group.items].filter(x=>items.has(x));
+    select(group.title);
+    status(removed.length?'Из проекта убрано позиций — '+removed.length+'.':'В проект добавлен раздел «'+group.title+'».');
+  });
+  $('.mq-undo').onclick=()=>{
+    const group=categories.findIndex(c=>removed.some(x=>c.title===x||c.items.includes(x)));
+    removed.forEach(x=>items.add(x));
+    removed=[];
+    projectChange();
+    status('Выбор восстановлен.');
+    if(group>=0)all('.mq-cats button')[group].focus({preventScroll:true});
+  };
   all('.mq-prices button').forEach((b,i)=>b.onclick=()=>{budget=budgets[i];edited();update()});
   form.addEventListener('input',e=>{
     if(e.target.type==='file')return;
@@ -360,18 +393,16 @@
     e.preventDefault();
     if(busy)return;
     if(!step){
-      if(previous===2){previous=0;page(2)}
-      else{previous=1;page(1)}
+      if(editing){editing=false;page(2)}
+      else page(1);
     }else if(step<3)page(step+1);
     else if(step===3)finish('download');
     else close();
   };
-  dialog.addEventListener('close',()=>{
-    if(sent){sent=false;items.clear();type=0;projectChange()}
-  });
   function sync(){
     const value=read('localStorage','materia');
     if(Array.isArray(value.items)){
+      removed=[];
       items.clear();
       value.items.forEach(x=>{if(known.has(x))items.add(x)});
       type=[1,2,3].includes(value.type)?value.type:0;
