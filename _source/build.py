@@ -1,6 +1,6 @@
 """Build the static storefront from the content file. Run with Python 3.10+."""
 from pathlib import Path
-import json,html
+import json,html,hashlib
 root=Path(__file__).resolve().parent
 out=root.parent if root.name=='_source' else root/'site'
 data=json.loads((out/'content.json').read_text())
@@ -17,6 +17,12 @@ logo='<b>MATERIA</b><small>Interior sourcing</small>'
 def cta(txt='Получить расчёт',attrs='data-quote',cl=''):
  return f'<button class="action {cl}" {attrs}>{txt} {ne}</button>'
 nav=[('catalog','Каталог'),('projects','Проекты'),('about','О компании'),('tour','Туры в Китай'),('contacts','Контакты')]
+(out/'config.js').write_text('(()=>{const base=document.body.dataset.base;const data=window.MATERIA_LIVE||'+json.dumps(data,ensure_ascii=False)+'; window.MATERIA={...data,base,endpoint:window.MATERIA_SERVER?base+"api/leads":""}})();')
+(out/'assets/icon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="6" fill="#19382E"/><path stroke="#F7F5EF" stroke-width="4" fill="none" d="M13 50V14L32 42 51 14V50"/></svg>')
+for a,b in [('theme.css','style.css'),('main.js','app.js')]:
+ if (root/a).exists():
+  (out/b).write_text((root/a).read_text()+'\n'+(root/('company.'+b.split('.')[-1])).read_text())
+
 def page(file,title,desc,content,image='living',t=''):
  home=file=='index.html'
  prefix='../'*file.count('/')
@@ -60,6 +66,10 @@ def page(file,title,desc,content,image='living',t=''):
 <div class="fine"><span>© 2026 MATERIA Interior Sourcing</span><a href="#top">Наверх {arr}</a></div>
 <svg class="wordmark" aria-hidden="true" viewBox="0 0 1180 163"><text x="590" y="155" text-anchor="middle" textLength="1180" lengthAdjust="spacingAndGlyphs">MATERIA</text></svg>
 </div></footer></body></html>'''
+ for asset in ('quote.css','quote.js','style.css','app.js','config.js'):
+  if (out/asset).exists():
+   v=hashlib.sha256((out/asset).read_bytes()).hexdigest()[:10]
+   head=head.replace(prefix+asset+'"',prefix+asset+'?v='+v+'"')
  path=out/file;path.parent.mkdir(exist_ok=True,parents=True);path.write_text(head+'<main>'+content+'</main>'+foot)
 skyline=(root/'skyline.svg').read_text()
 slides=''.join(f'<img class="slide {"current" if i==0 else ""}" alt="{name}" src="assets/{key}.webp" decoding="async" fetchpriority="{"high" if not i else "low"}">' for i,(key,name) in enumerate([('living','Гостиная с панорамными окнами'),('tables','Столовая с видом на сад'),('beds','Спальня с отделкой из дерева'),('bath','Ванная комната с каменной раковиной')]))
@@ -132,8 +142,3 @@ policy=f'''<section class="wrap detail prose"><a class="return" href="index.html
 page('privacy.html','Данные заявки — MATERIA','Как хранится информация о проекте.',policy)
 (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+'\n'.join('<url><loc>'+origin+str(p.relative_to(out)).replace('index.html','')+'</loc></url>' for p in sorted([out/'index.html',out/'privacy.html',*out.glob('catalog/*.html'),*out.glob('projects/*.html')]))+'\n</urlset>')
 (out/'404.html').write_text('<!doctype html><html lang="ru"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Страница не найдена — MATERIA</title><body style="background:#19382E;color:#f7f5ef;text-align:center;padding:22vh 6%"><p>M A T E R I A</p><h1 style="font:normal 48px Georgia">Страница не найдена</h1><a style="color:inherit;font:16px Arial" href="'+origin+'">Вернуться на главную ↗</a></body></html>')
-(out/'config.js').write_text('(()=>{const base=document.body.dataset.base;const data=window.MATERIA_LIVE||'+json.dumps(data,ensure_ascii=False)+'; window.MATERIA={...data,base,endpoint:window.MATERIA_SERVER?base+"api/leads":""}})();')
-(out/'assets/icon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="6" fill="#19382E"/><path stroke="#F7F5EF" stroke-width="4" fill="none" d="M13 50V14L32 42 51 14V50"/></svg>')
-for a,b in [('theme.css','style.css'),('main.js','app.js')]:
- if (root/a).exists():
-  (out/b).write_text((root/a).read_text()+'\n'+(root/('company.'+b.split('.')[-1])).read_text())
