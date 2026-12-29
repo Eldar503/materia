@@ -517,6 +517,118 @@ dt{color:var(--muted)}
 @media(min-width:1800px){
  .hero-body{width:90%;max-width:none}
 }
+/* The selector uses real links so keyboard navigation and alternate pages work without JS. */
+.header details.languages{position:relative;border:0;color:var(--forest);margin:0;flex:none}
+.languages summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:40px;padding:0;font:600 14px/1.2 var(--sans)}
+.languages summary:before,.languages summary:after{display:none}
+.languages[open] summary svg{transform:rotate(180deg)}
+.languages>div{position:absolute;right:-16px;top:calc(50% + var(--bar)/2);background:var(--paper);box-shadow:0 12px 24px #1D292519;border:1px solid var(--rule);padding:5px 16px;width:158px}
+.languages a{display:flex;align-items:center;justify-content:space-between;min-height:46px;font-size:15px;font-weight:500}
+.languages a+a{border-top:1px solid var(--rule)}
+.languages a[aria-current]:after{content:'';width:7px;height:7px;background:var(--bronze);border-radius:50%}
+.languages a:hover,.item-name:hover{color:var(--bronze)}
+#tour .program{margin-top:14px}
+.option-row{display:flex;align-items:center;border-bottom:1px solid var(--rule)}
+.option-row:first-child{border-top:1px solid var(--rule)}
+.item-name{font-size:clamp(17px,1.33vw,23px);padding:14px 10px 14px 0;flex:1}
+.item-name:after{content:'↗';margin-left:8px;font:400 .84em var(--sans);color:var(--bronze)}
+.options .option-row button{width:auto;min-width:46px;border:0;gap:12px;justify-content:flex-end;font-size:14px;padding-inline:9px;margin-right:-9px}
+.option-row button span{font-size:13px;color:var(--muted)}
+.option-row [aria-pressed=true] span{display:none}
+.item-photo img{aspect-ratio:1.08}
+.item-photo p{font-size:14px;color:var(--muted);margin-top:12px}
+[data-specification] dl>div{grid-template-columns:36% 1fr}
+[data-pick][aria-pressed=true]{background:var(--dim);color:var(--forest)}
+.description h1,.description dd,.prose h1,.itinerary h1,.itinerary h2,.reach h2,.feature h2,.company h2,.audience h3,footer h2,.next-cat a,.steps h3{overflow-wrap:anywhere;hyphens:auto}
+.tour-heading,.reach-main{margin:clamp(34px,4.5vw,86px) 0}
+.tour-heading{grid-template-columns:1.5fr 1fr}
+.tour-heading h1{font-size:clamp(50px,6.5vw,134px);line-height:1.09;max-width:12em}
+.tour-heading>div{justify-self:end}
+.tour-heading .date{font-size:17px;margin:0 0 25px}
+.tour-wide{height:clamp(250px,38vw,720px)}
+.itinerary-copy,.online{margin-top:calc(var(--air)*.8);align-items:start;grid-template-columns:1fr 1.22fr}
+.itinerary-copy h2,.online h2,.location-sheet h2{font-size:clamp(43px,4.76vw,90px)}
+.itinerary-copy p{white-space:pre-line}
+.online{border-top:1px solid var(--rule);padding-top:calc(var(--air)*.55)}
+.online p,.reach p{font-size:clamp(17px,1.35vw,22px);max-width:31em}
+.reach h1{margin-bottom:30px}
+.location-sheet{background:var(--dim);padding:4vw}
+.location-sheet .line-link:hover{color:var(--forest);border-color:var(--bronze)}
+.contact-list:not(:empty){display:flex;flex-direction:column;gap:10px;margin:1.9em 0}
+.contact-list a{text-decoration:underline;text-underline-offset:4px;width:fit-content}
+.contact-list>*{overflow-wrap:anywhere}
+.message-page{min-height:61vh}
+.message-page [data-receipt] p+p{margin-top:16px}
+.more-cases{display:grid;grid-template-columns:1fr 1fr;gap:4vw;padding:var(--air) 0}
+.more-cases img{aspect-ratio:1.6;margin-bottom:24px}
+.more-cases a{font:400 clamp(27px,3vw,62px)/1.2 var(--display)}
+.more-cases small{display:block;margin-top:9px;font:500 16px/1.5 var(--sans)}
+:lang(kk) .hero h1{font-size:8.1vw}
+:lang(en) .hero h1{font-size:7.2vw}
+:lang(kk) .hero .lead{max-width:min(25em,40vw)}
+:lang(kk) #clients .manifesto h2,:lang(en) #clients .manifesto h2{font-size:4.45vw}
+:lang(kk) .caption h3{font-size:clamp(22px,2.1vw,43px)}
+:lang(kk) .steps h3{line-height:1.3}
+@media(min-width:1071px) and (max-width:1250px){
+ .header nav{gap:1.8vw}.header .project span{display:none}.header .tools{gap:16px}
+}
+@media(max-width:1070px){
+ .header .tools{gap:16px}
+ .filters{gap:15px}
+ .filters button{font-size:14px}
+ :lang(kk) .hero .lead{max-width:41vw}
+ .location-sheet dl>div{grid-template-columns:38% auto}
+}
+@media(max-width:760px){
+ .languages summary{font-size:12px;gap:4px;min-width:36px}
+ .languages>div{right:-46px}
+ .header .tools{gap:6px}
+ :lang(kk) .hero h1{font-size:16.5vw}
+ :lang(en) .hero h1{font-size:14.4vw}
+ :lang(kk) .hero .lead{max-width:100%}
+ :lang(kk) #clients .manifesto h2,:lang(en) #clients .manifesto h2{font-size:8.85vw}
+ :lang(kk) .caption h3{font-size:clamp(21px,4vw,27px)}
+ .itinerary-copy,.online,.tour-heading,.more-cases{grid-template-columns:1fr;gap:30px}
+ .tour-heading>div{justify-self:start}
+ .tour-heading .date{margin-bottom:14px;font-size:15px}
+ .tour-heading h1{font-size:clamp(42px,11vw,78px)}
+ .itinerary-copy h2,.online h2,.location-sheet h2{font-size:clamp(35px,9vw,56px)}
+ .location-sheet{padding:30px 23px}
+ .reach-main{margin-bottom:0}
+ .reach-main h1{font-size:clamp(42px,11.5vw,65px)}
+ .item-photo img{aspect-ratio:1.45;max-height:400px}
+ .item-photo p{font-size:13px}
+ .description dl>div{gap:14px}
+}
+@media(min-width:575px) and (max-width:760px){
+ :lang(kk) .hero h1{font-size:9vw}
+ :lang(en) .hero h1{font-size:7.75vw}
+}
+@media(max-width:500px){
+ .header .brand{width:clamp(98px,27vw,132px)}
+ .header .tools{gap:3px}
+ .languages{margin-right:4px!important}
+ .header .short{padding:0 8px;font-size:11.5px}
+ .header .project{width:31px}
+ .header #burger{width:37px;margin-right:-7px}
+}
+@media(max-width:374px){
+ .header .tools{gap:2px}
+ .header .brand{width:26vw}
+ .header .short{font-size:11px;padding:0 6px}
+}
+@media(max-width:347px){
+ .header .brand{width:25.6vw}
+ .header .short{font-size:10.8px;padding:0 5px}
+ .header .languages{margin-right:1px!important}
+ .header .tools{gap:1px}
+ .header .languages summary{font-size:11px;gap:3px;min-width:32px}
+ .header .project{width:28px}
+}
+@media(prefers-reduced-motion:reduce){.languages a{transition:none}}
+
+
+@media(max-width:465px){html[lang=kk] #room{display:none}}
 
 .company{color:var(--ink);background:var(--paper)}
 .company .wrap{display:grid;grid-template-columns:minmax(0,43fr) minmax(0,54fr);align-items:center;column-gap:3%}

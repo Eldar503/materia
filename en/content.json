@@ -1,0 +1,115 @@
+{
+  "categories": [
+    {
+      "id": "sofas",
+      "title": "Upholstered furniture",
+      "items": [
+        "Sofas",
+        "Armchairs",
+        "Modular seating",
+        "Lobby areas"
+      ],
+      "image": "assets/sofas.webp",
+      "description": "We’ll select the upholstery, seat depth and modular layout to suit your room or lobby.",
+      "tips": "Include the wall width, passage dimensions and number of seats. A photo helps us understand the shapes and textures you like."
+    },
+    {
+      "id": "tables",
+      "title": "Tables and chairs",
+      "items": [
+        "Dining sets",
+        "Chairs",
+        "Tables",
+        "Restaurant seating"
+      ],
+      "image": "assets/tables.webp",
+      "description": "We’ll put together a dining set for your home or source tables and chairs for an entire restaurant.",
+      "tips": "Send us your layout, seating capacity and tabletop preferences. For restaurants, consider aisle widths and how easy the upholstery is to clean."
+    },
+    {
+      "id": "beds",
+      "title": "Bedrooms and closets",
+      "items": [
+        "Beds",
+        "Wardrobes",
+        "Walk-in closets",
+        "Hotel rooms"
+      ],
+      "image": "assets/beds.webp",
+      "description": "We’ll coordinate the colors of the bed, headboard and storage systems for your bedroom or hotel room.",
+      "tips": "Tell us the mattress dimensions, ceiling height and outlet locations. For hotels, include the number of rooms of each type."
+    },
+    {
+      "id": "lights",
+      "title": "Lighting",
+      "items": [
+        "Chandeliers",
+        "Wall sconces",
+        "Decorative lighting"
+      ],
+      "image": "assets/lights.webp",
+      "description": "We’ll source pendant lights, wall sconces and decorative fixtures to suit your ceiling height and lighting needs.",
+      "tips": "Tell us the room dimensions, wiring locations, preferred color temperature and whether you need dimmable lights."
+    },
+    {
+      "id": "finishes",
+      "title": "Finishes",
+      "items": [
+        "Flooring",
+        "Doors",
+        "Tiles",
+        "Panels",
+        "Stone"
+      ],
+      "image": "assets/finishes.webp",
+      "description": "We’ll source stone, wood and ceramics for your project and agree on colors and textures using samples before ordering.",
+      "tips": "Attach wall elevations or specify the area to be covered. For doors, include opening dimensions and the direction each door swings."
+    },
+    {
+      "id": "bath",
+      "title": "Bathroom fixtures",
+      "items": [
+        "Bathtubs",
+        "Sinks",
+        "Faucets"
+      ],
+      "image": "assets/bath.webp",
+      "description": "We’ll source bathtubs, sinks and faucets to suit your bathroom layout and installation method.",
+      "tips": "Specify the vanity dimensions and plumbing connection points. If your designer or plumber has prepared a plan, attach it to your request."
+    }
+  ],
+  "tourTitle": "Furniture sourcing tour in China",
+  "tourDate": "Planned for March 2027",
+  "tourText": "Visit factories and showrooms with the MATERIA team, compare materials and select furniture in person. Dates and terms are still to be confirmed.",
+  "caseTitle": "Cinema seating",
+  "caseCity": "Bishkek, Kyrgyzstan",
+  "caseText": "We selected seats for a cinema in Bishkek, purchased them from the factory and delivered them to the client.",
+  "caseImage": "",
+  "caseVolume": "",
+  "caseDuration": "",
+  "caseSavings": "",
+  "contacts": {
+    "phone": "",
+    "email": "",
+    "whatsapp": "",
+    "instagram": "",
+    "telegram": "",
+    "address": "",
+    "legal": "",
+    "bot": ""
+  },
+  "reviews": [],
+  "posts": [],
+  "analyticsId": "",
+  "intro": "We source furniture, lighting and materials from factories in China and deliver to Kazakhstan and Kyrgyzstan.",
+  "fact20": "20",
+  "fact16": "16",
+  "fact400": "400",
+  "fact2": "2",
+  "tourPlan": "We’ll plan the route around your project. Compare furniture, see finishes and choose samples at factories and showrooms.",
+  "tourTerms": "Dates, fees and included services are still being confirmed. Select the categories you’re interested in so the team can discuss the trip with you.",
+  "metrikaId": "",
+  "projects": [],
+  "specs": {},
+  "officeText": "We’ve worked in Guangzhou for over 20 years. Our own office spans more than 400 m²."
+}

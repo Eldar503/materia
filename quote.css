@@ -35,7 +35,7 @@ html.mq-lock,html.mq-lock body{overflow:hidden;overscroll-behavior:none}
 .mq-dialog .mq-field :focus{border-bottom-color:var(--ink);outline:none;box-shadow:0 1px var(--ink)}
 .mq-field small,.mq-dialog .mq-error{color:#8F5F33}
 .mq-dialog .mq-edit{font-size:13px;text-decoration:underline;text-underline-offset:4px}
-.mq-prices{margin:8px 0 17px;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mq-prices{margin:8px 0 17px;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .mq-prices button{justify-content:center;text-align:center;padding:10px 4px;font-size:13px}
 .mq-file{padding:8px 12px;border:1px dashed #233A3273;gap:8px}
 .mq-file small{max-width:47%;line-height:1.4;color:#1D2925CC}
@@ -112,4 +112,15 @@ html.mq-lock,html.mq-lock body{overflow:hidden;overscroll-behavior:none}
  .mq-cats button{font-size:12px;padding:7px 5px;gap:4px}
  .mq-dialog .mq-actions .mq-copy,.mq-dialog .mq-actions .mq-share{font-size:12px}
  .mq-dialog .mq-types button{font-size:15px;column-gap:10px;padding-left:12px}
+}
+.mq-dialog .mq-receipt{text-decoration:underline;text-underline-offset:4px}
+.mq-dialog .mq-cats button,.mq-dialog .mq-types button,.mq-dialog #mq-title{overflow-wrap:anywhere}
+.mq-dialog .mq-prices button{font-variant-numeric:tabular-nums;min-height:44px}
+.mq-dialog .mq-field .mq-error,.mq-dialog .mq-field small{font-size:13px;line-height:1.35}
+@media(max-width:650px){
+  .mq-prices button:last-child:nth-child(odd){grid-column:1/-1}
+  .mq-dialog .mq-back,.mq-dialog .mq-copy,.mq-dialog .mq-share{min-height:44px}
+  .mq-dialog .mq-attach,.mq-dialog .mq-remove{min-height:44px}
+  .mq-dialog .mq-top>div{gap:10px}
+  .mq-dialog .mq-types button{grid-template-columns:28px minmax(0,1fr) 17px}
 }

@@ -56,13 +56,17 @@
    $('[data-tips]').textContent=c.tips;
    const list=$('.options');
    list.textContent='';
-   for(const x of c.items){
+   for(const [index,x] of c.items.entries()){
+     const row=document.createElement('div');
+     row.className='option-row';
+     const path=M.local+'item.html?section='+c.id+'&item='+index;
+     const itemLink=link(row,path,x);itemLink.className='item-name';
      const button=document.createElement('button'),label=document.createElement('span');
-     label.textContent=x;
+     label.textContent='В заявку';
      button.append(label,document.createElement('i'));
      button.dataset.item=x;
      button.onclick=()=>Q.toggle(x);
-     list.append(button);
+     row.append(button);list.append(row);
    }
  }
  function selected(c){return Q.has(c.title)||c.items.some(x=>Q.has(x))}
@@ -86,7 +90,11 @@
    const excluded=type===1?['Лобби-зоны','Номерной фонд','Посадка для ресторана']:type===3?['Гардеробные','Обеденные группы']:[];
    all('[data-item]').forEach(el=>{
      el.setAttribute('aria-pressed',String(Q.has(el.dataset.item)));
-     el.hidden=excluded.includes(el.dataset.item)&&!Q.has(el.dataset.item);
+     const active=Q.has(el.dataset.item);
+     const title=active?'Убрать из заявки':'В заявку';
+     el.setAttribute('aria-label',title+' — '+el.dataset.item);
+     el.title=title;
+     el.closest('.option-row').hidden=excluded.includes(el.dataset.item)&&!active;
    });
    const gallery=$('.gallery');
    if(gallery){
@@ -120,7 +128,7 @@
      const key=['sofas','tables','beds','bath'][i], cat=group(key);
      target.hidden=!cat;
      if(!cat)return;
-     target.href=base+'catalog/'+key+'.html';
+     target.href=M.local+'catalog/'+key+'.html';
      target.setAttribute('aria-label','Открыть раздел «'+cat.title+'»');
      $('#scene-product').textContent=cat.title;
    }
@@ -192,7 +200,7 @@
    const a=document.createElement('a');a.href=href;a.textContent=text;node.append(a);return a;
  }
  if(Object.values(M.contacts).some(Boolean))$('[data-reach]').textContent='Контакты';
- const channels=[['instagram','Instagram'],['telegram','Telegram'],['whatsapp','WhatsApp']].filter(([key])=>/^https:\/\//.test(M.contacts[key]));
+ const channels=[['instagram','Instagram'],['telegram','Telegram'],['bot','Telegram-бот'],['whatsapp','WhatsApp']].filter(([key])=>/^https:\/\//.test(M.contacts[key]));
  all('[data-contacts]').forEach(el=>{
    const c=M.contacts;
    if(c.address){const addr=document.createElement('p');addr.textContent=c.address;el.append(addr)}
@@ -219,22 +227,131 @@
    }
  }
  if(M.endpoint&&$('[data-transfer]'))$('[data-transfer]').textContent='После подтверждения согласия и отправки формы компания получает данные заявки, вложение и адрес страницы для обработки запроса и связи с вами. Доступ к заявкам предоставляется сотрудникам через закрытый кабинет.';
- if(/^G-[A-Z0-9]+$/.test(M.analyticsId)){
-   const id=M.analyticsId,control=document.createElement('button');
+ const languages=$('.languages');
+ function languageUrls(){
+   for(const anchor of all('.languages a')){
+     const url=new URL(anchor.href,document.baseURI);
+     url.search=location.search;
+     url.hash=location.hash;
+     anchor.href=url.href;
+   }
+ }
+ languageUrls();
+ window.addEventListener('hashchange',languageUrls);
+ languages.addEventListener('toggle',()=>{if(languages.open)menu(false)});
+ const hideLanguages=e=>{if(!languages.contains(e.target))languages.open=false};
+ document.addEventListener('click',hideLanguages);
+ document.addEventListener('focusin',hideLanguages);
+ document.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&languages.open){languages.open=false;languages.querySelector('summary').focus()}
+ });
+ if($('[data-receipt]')){
+   try{
+     const receipt=sessionStorage.getItem('materiaReceipt');
+     if(/^[1-9]\d{0,18}$/.test(receipt)){
+       $('[data-reference]').textContent='№'+receipt;
+       $('[data-receipt]').hidden=false;
+       $('[data-pending]').hidden=true;
+     }
+   }catch{}
+ }
+ const params=new URLSearchParams(location.search);
+ function put(sel,value){
+   if(typeof value==='string'&&value)$(sel).textContent=value;
+ }
+ function detail(title,image){
+   $('[data-unknown]').hidden=true;
+   $('.product').hidden=false;
+   $('h1').textContent=title;
+   document.title=title+' — MATERIA';
+   $('.item-photo img').src=safeImage(image);
+   $('.item-photo img').alt=title;
+ }
+ if($('[data-specification]')){
+   const c=group(params.get('section')),idx=params.get('item');
+   if(c&&/^(0|[1-9]\d{0,3})$/.test(idx)&&c.items[idx]){
+     const title=c.items[idx],spec=(M.specs||{})[c.id+'-'+idx]||{};
+     detail(title,spec.image||c.image);
+     if(spec.image)$('.item-photo p').hidden=true;
+     $('[data-up]').href=M.local+'catalog/'+c.id+'.html';
+     put('[data-up] span',c.title);
+     put('[data-group]',c.title);
+     put('[data-copy]',spec.description||c.tips);
+     put('[data-material]',spec.material||M.materials[c.id][0]);
+     put('[data-size]',spec.size||M.materials[c.id][1]);
+     put('[data-minimum]',spec.minimum);
+     put('[data-period]',spec.period);
+     const pick=$('[data-pick]');
+     function reflect(){
+       const chosen=Q.has(title);
+       pick.setAttribute('aria-pressed',String(chosen));
+       put('[data-pick] span',chosen?'Убрать из заявки':'В заявку');
+     }
+     pick.onclick=()=>Q.toggle(title);
+     reflect();
+     document.addEventListener('projectchange',reflect);
+     const request=$('.description [data-quote]');
+     request.onclick=()=>{if(!Q.has(title))Q.add(title);Q.open()};
+   }
+ }
+ if($('[data-work]')){
+   const work=M.projects.find(p=>p.id===params.get('id'));
+   if(work){
+     detail(work.title,work.image);
+     put('[data-city-name]',work.city);
+     put('[data-task]',work.task);
+     for(const key of ['volume','duration','result']){
+       if(!work[key])$('[data-'+key+']').parentElement.hidden=true;
+       else put('[data-'+key+']',work[key]);
+     }
+   }
+ }
+ if(isHome&&M.projects&&M.projects.length){
+   const parent=$('.more-cases');parent.hidden=false;
+   for(const project of M.projects){
+     const a=link(parent,M.local+'project.html?id='+encodeURIComponent(project.id),project.title);
+     const img=new Image();img.src=safeImage(project.image);img.alt='';img.loading='lazy';a.prepend(img);
+     const label=document.createElement('small');label.textContent=project.city;a.append(label);
+   }
+ }
+ const ga=/^G-[A-Z0-9]+$/.test(M.analyticsId)?M.analyticsId:null;
+ const ymId=/^[1-9]\d{1,10}$/.test(M.metrikaId)?Number(M.metrikaId):null;
+ if(ga||ymId){
+   const control=document.createElement('button');
    let allowed=false;
    try{allowed=localStorage.getItem('materiaAnalytics')==='yes'}catch{}
-   function load(){
-     const script=document.createElement('script');script.src='https://www.googletagmanager.com/gtag/js?id='+id;script.async=true;
-     window.dataLayer=window.dataLayer||[];
-     function hit(){window.dataLayer.push(arguments)}
-     hit('js',new Date());hit('config',id);
-     document.head.append(script);
-     document.addEventListener('quoteopen',()=>hit('event','begin_quote'));
-     document.addEventListener('quotesent',()=>hit('event','generate_lead'));
+   const script=src=>{const tag=document.createElement('script');tag.src=src;tag.async=true;document.head.append(tag)};
+   if(allowed){
+     const page=location.origin+location.pathname;
+     if(ga){
+       window.dataLayer=window.dataLayer||[];
+       window.gtag=function(){window.dataLayer.push(arguments)};
+       window.gtag('js',new Date());
+       window.gtag('config',ga,{page_location:page,allow_google_signals:false,allow_ad_personalization_signals:false});
+       script('https://www.googletagmanager.com/gtag/js?id='+ga);
+     }
+     if(ymId){
+       window.ym=window.ym||function(){(window.ym.a=window.ym.a||[]).push(arguments)};
+       window.ym.l=Date.now();
+       window.ym(ymId,'init',{clickmap:false,webvisor:false,trackLinks:false,accurateTrackBounce:true,url:page});
+       script('https://mc.yandex.ru/metrika/tag.js');
+     }
+     function event(name){
+       if(ga)window.gtag('event',name,{language:M.language});
+       if(ymId)window.ym(ymId,'reachGoal',name);
+     }
+     for(const [key,name] of Object.entries({selectionadded:'add_to_project',quoteopen:'begin_quote',quotesent:'generate_lead'})){
+       document.addEventListener(key,()=>event(name));
+     }
+     document.addEventListener('click',e=>{
+       const anchor=e.target.closest('a');if(!anchor)return;
+       if(anchor.protocol==='tel:')event('click_call');
+       else if(/^(t\.me|telegram\.me)$/i.test(anchor.hostname))event('click_telegram');
+       else if(/^(www\.)?instagram\.com$/i.test(anchor.hostname))event('click_instagram');
+     });
    }
-   if(allowed)load();
    if($('[data-privacy-analytics]'))$('[data-privacy-analytics]').hidden=false;
-   control.textContent=allowed?'Отключить аналитику':'Разрешить Google Analytics';
+   control.textContent=allowed?'Отключить аналитику':'Разрешить аналитику';
    control.onclick=()=>{
      try{localStorage.setItem('materiaAnalytics',allowed?'no':'yes');location.reload()}catch{}
    };

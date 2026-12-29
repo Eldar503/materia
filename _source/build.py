@@ -1,12 +1,13 @@
 """Build the static storefront from the content file. Run with Python 3.10+."""
 from pathlib import Path
-import json,html,hashlib
+import json,html,hashlib,os
+from localize import localized_pages, json_config, language_menu
 root=Path(__file__).resolve().parent
 out=root.parent if root.name=='_source' else root/'site'
 data=json.loads((out/'content.json').read_text())
 cats=data['categories']
 e=html.escape
-origin='https://eldar503.github.io/materia/'
+origin=os.getenv('MATERIA_PUBLIC_URL','https://eldar503.github.io/materia/').rstrip('/')+'/'
 def svg(path,cls='icon',vb='0 0 24 24'):
  return f'<svg class="{cls}" viewBox="{vb}" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55"><path d="{path}"/></svg>'
 ne=svg('M5 19 19 5M5 5h14v14')
@@ -17,13 +18,15 @@ logo=(root/'masthead.svg').read_text()
 def cta(txt='Получить расчёт',attrs='data-quote',cl=''):
  return f'<button class="action {cl}" {attrs}>{txt} {ne}</button>'
 nav=[('catalog','Каталог'),('projects','Проекты'),('about','О компании'),('tour','Туры в Китай'),('contacts','Контакты')]
-(out/'config.js').write_text('(()=>{const base=document.body.dataset.base;const data=window.MATERIA_LIVE||'+json.dumps(data,ensure_ascii=False)+'; window.MATERIA={...data,base,endpoint:window.MATERIA_SERVER?base+"api/leads":""}})();')
+json_config(root,out,data)
 (out/'assets/icon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#233A32"/><path stroke="#F7F5F1" stroke-width="7" fill="none" d="M13 52V13L32 43 51 13V52"/></svg>')
 for a,b in [('theme.css','style.css'),('main.js','app.js')]:
  if (root/a).exists():
   (out/b).write_text((root/a).read_text()+'\n'+(root/('company.'+b.split('.')[-1])).read_text())
 
+pages=[]
 def page(file,title,desc,content,image='verde',t=''):
+ pages.append(file)
  home=file=='index.html'
  prefix='../'*file.count('/')
  main='' if home else prefix+'index.html'
@@ -42,11 +45,12 @@ def page(file,title,desc,content,image='verde',t=''):
 <link rel="stylesheet" href="{prefix}style.css"><link rel="stylesheet" href="{prefix}quote.css">
 <script defer src="{prefix}api/runtime.js"></script>
 <script defer src="{prefix}config.js"></script><script defer src="{prefix}quote.js"></script><script defer src="{prefix}app.js"></script>
-</head><body id="top" class="{'home' if home else 'inner'}" data-base="{prefix}" data-key="{t}">
+</head><body id="top" class="{'home' if home else 'inner'}" data-local="{prefix}" data-base="{prefix}" data-key="{t}">
 <a class="skip" href="#main-content">К содержанию</a><header class="header">
 <div class="hwrap"><a class="brand" href="{main}#top" aria-label="MATERIA, главная">{logo}</a>
 <nav aria-label="Основное меню" id="navigation">{links}</nav>
 <div class="tools">
+<!--languages-->
 <button class="project" data-project aria-label="Мой проект">{bookmark}<span>Мой проект</span><b data-number hidden>0</b></button>
 {cta(attrs='data-quote aria-label="Получить расчёт"',cl='short')}
 <button id="burger" aria-label="Меню" aria-controls="navigation" aria-expanded="false"><i></i><i></i></button>
@@ -58,10 +62,11 @@ def page(file,title,desc,content,image='verde',t=''):
 <div class="offices"><p class="eyebrow">Команда в Китае</p><p>Офис в Гуанчжоу<br>Склады в Фошане и Иу</p>
 <div class="localtime"><i></i> Гуанчжоу <time id="time"></time></div>{skyline}</div>
 <div><p class="eyebrow">Компания</p>{links.replace(f'<a href="{main}#contacts">Контакты</a>', '')}
-<a href="{main}#steps">Как работаем</a><a href="{main}#faq">Вопросы и ответы</a></div>
+<a href="{prefix}tour.html">Программа тура</a><a href="{main}#steps">Как работаем</a><a href="{main}#faq">Вопросы и ответы</a></div>
 <div><p class="eyebrow">Каталог</p>{catlinks}</div>
 <div><p class="eyebrow" data-reach>Заявка</p><div data-contacts></div><button data-quote>Заявка на расчёт {ne}</button>
 <button data-project>Мой проект <span data-number></span></button>
+<a href="{prefix}contacts.html">Контакты</a>
 <a href="{prefix}privacy.html">Обработка данных</a></div>
 </div>
 <div class="fine"><span>© 2026 MATERIA Interior Sourcing</span><a href="#top">Наверх {arr}</a></div>
@@ -83,7 +88,7 @@ hero=f'''<div class="hero" role="region" aria-roledescription="карусель"
 </a></div>
 <div class="hero-body wrap">
 <h1>Интерьеры<br>из Китая</h1>
-<p class="lead">Подбираем мебель, свет и материалы на&nbsp;фабриках Китая. Доставляем заказы в&nbsp;Казахстан и&nbsp;Кыргызстан.</p>
+<p class="lead" data-d="intro">Подбираем мебель, свет и материалы на&nbsp;фабриках Китая. Доставляем заказы в&nbsp;Казахстан и&nbsp;Кыргызстан.</p>
 <div class="cover-actions">{cta(cl='explore')}<a class="line-link" href="#catalog">Смотреть каталог</a></div>
 </div>
 <div class="wrap hero-foot">
@@ -95,7 +100,7 @@ hero=f'''<div class="hero" role="region" aria-roledescription="карусель"
 </div>
 <div class="scene-note"><span id="room">Гостиная</span><a class="down" href="#facts" aria-label="Перейти к информации о компании">{arr}</a></div>
 </div></div>'''
-stats='<section id="facts" aria-label="Компания в цифрах"><div class="wrap facts">'+''.join(f'<div><strong><span data-n="{n}">{n}</span>{unit}</strong><p>{desc}</p></div>' for n,unit,desc in [(20,'+','лет работаем в Гуанчжоу'),(16,'','специалистов в Китае'),(400,'+ м²','площадь нашего офиса'),(2,'','склада в Фошане и Иу')])+'</div></section>'
+stats='<section id="facts" aria-label="Компания в цифрах"><div class="wrap facts">'+''.join(f'<div><strong><span data-n="{n}" data-d="fact{n}">{n}</span>{unit}</strong><p>{desc}</p></div>' for n,unit,desc in [(20,'+','лет работаем в Гуанчжоу'),(16,'','специалистов в Китае'),(400,'+ м²','площадь нашего офиса'),(2,'','склада в Фошане и Иу')])+'</div></section>'
 audience=[('Квартира или дом','Подберём мебель и материалы по вашим фотографиям, размерам и бюджету.'),('Дизайн-проект','Найдём аналоги, подготовим спецификацию и согласуем образцы.'),('Бизнес и HoReCa','Укомплектуем отель, ресторан, жилой комплекс или офис по ведомости.')]
 clients='<section id="clients"><div class="wrap split"><div class="manifesto"><h2>Ваш интерьер.<br>Фабрики Китая.<br>Одна команда.</h2></div><div class="audiences">'+''.join(f'<a class="audience" href="#catalog" data-audience="{i}"><div><h3>{label}</h3><p>{detail}</p></div>{arrowlong}</a>' for i,(label,detail) in enumerate(audience,1))+'</div></div></section>'
 cards=''.join(f'''<article id="{c['id']}" class="card">
@@ -119,12 +124,12 @@ draft=(root/'chair.svg').read_text()
 steps='<section id="steps"><div class="wrap split"><div><h2>От подбора<br>до доставки</h2>'+draft+'</div><ol class="steps">'+''.join(f'<li><span>0{i}</span><div><h3>{title}</h3><p>{text}</p></div></li>' for i,(title,text) in enumerate(work,1))+'</ol></div></section>'
 tour=f'''<section id="tour"><div class="wrap"><img loading="lazy" src="assets/tour.webp" alt="Пример интерьерного шоурума"><div class="feature">
 <div><p class="date" data-d="tourDate">{data['tourDate']}</p><h2 data-d="tourTitle">{data['tourTitle']}</h2></div>
-<div><p data-d="tourText">{data['tourText']}</p><div class="ctas">{cta('Узнать о туре','data-interest="Тур в Китай"')}<button class="line-link" data-interest="Онлайн-подбор">Подобрать онлайн {ne}</button></div></div></div></div></section>'''
+<div><p data-d="tourText">{data['tourText']}</p><a class="line-link program" href="tour.html">Программа и условия {right}</a><div class="ctas">{cta('Узнать о туре','data-interest="Тур в Китай"')}<button class="line-link" data-interest="Онлайн-подбор">Подобрать онлайн {ne}</button></div></div></div></div></section>'''
 faqs=[('Что нужно для первого расчёта?','Укажите город, тип объекта и контакты. Приложите план, смету или фотографии, если они уже есть. Можно начать с короткого описания.'),('Можно заказать только мебель или свет?','Да. В каталоге можно выбрать одно направление, отдельные позиции или комплектацию всего объекта.'),('Нужно ли ехать в Китай?','Нет. Команда в Гуанчжоу подберёт варианты и согласует образцы дистанционно. Для личного выбора мы также планируем туры на фабрики и в шоурумы.'),('Как вы проверяете качество?','Сверяем готовые изделия с согласованной спецификацией на фабрике. До отгрузки отправляем клиенту фотографии.'),('Сколько стоит доставка и какие сроки?','Сроки зависят от производства, состава заказа и города доставки. После подбора фабрик менеджер уточнит маршрут и включит расходы в смету.')]
 faq='<section id="faq"><div class="wrap split"><h2>Частые вопросы</h2><div>'+''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q,a in faqs)+'</div></div></section>'
 reviews='<section id="reviews" hidden><div class="wrap"><h2>Отзывы клиентов</h2><div class="reviews"></div></div></section>'
 social='<section id="social" hidden><div class="wrap"><h2>Следите за нашей работой в Китае</h2><div class="posts"></div><div class="socials"></div></div></section>'
-page('index.html','MATERIA — комплектация интерьеров из Китая','Мебель, свет и отделочные материалы напрямую с фабрик Китая для домов, отелей и коммерческих объектов в Казахстане и Кыргызстане.',hero+stats+clients+catalog+steps+projects+(root/'company.html').read_text()+tour+reviews+faq+social)
+page('index.html','MATERIA — комплектация интерьеров из Китая','Мебель, свет и отделочные материалы напрямую с фабрик Китая для домов, отелей и коммерческих объектов в Казахстане и Кыргызстане.',hero+stats+clients+catalog+steps+projects+'<section class="wrap more-cases" hidden></section>'+(root/'company.html').read_text()+tour+reviews+faq+social)
 for i,c in enumerate(cats):
  key=c['id'];title=e(c['title']);d=e(c['description'])
  subcats=''.join(f'<button data-item="{e(x)}" aria-pressed="false"><span>{e(x)}</span><i></i></button>' for x in c['items'])
@@ -152,11 +157,9 @@ policy=f'''<section class="wrap detail prose"><a class="return" href="index.html
 <h3>Что сохраняет браузер</h3><p>Тип объекта и выбранные позиции остаются в этом браузере, чтобы вы могли вернуться к проекту. Удалить позиции можно в разделе «Мой проект». Очистка данных сайта удалит сохранённый выбор.</p>
 <p>Имя, город, контакт, срок, бюджет и комментарий сохраняются в черновике в пределах текущей вкладки. Приложенный файл доступен только до перезагрузки страницы или перехода на другую страницу.</p>
 <h3>Кому передаются данные</h3><p data-transfer>Сайт формирует заявку на вашем устройстве. При скачивании или копировании заявка не передаётся в MATERIA. Если вы используете функцию «Поделиться», вы сами выбираете приложение и получателя.</p>
-<p data-privacy-analytics hidden>При вашем согласии Google Analytics получает информацию о действиях на сайте без содержимого формы. Отозвать согласие можно в настройках аналитики внизу страницы.</p>
+<p data-privacy-analytics hidden>При вашем согласии Google Analytics и Яндекс Метрика могут получать события на сайте без содержимого формы. Отозвать согласие можно в настройках аналитики внизу страницы.</p>
 <div data-contacts></div><button class="line-link" data-project>Мой проект {right}</button></section>'''
 page('privacy.html','Данные заявки — MATERIA','Как хранится информация о проекте.',policy)
-(out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+'\n'.join('<url><loc>'+origin+str(p.relative_to(out)).replace('index.html','')+'</loc></url>' for p in sorted([out/'index.html',out/'privacy.html',*out.glob('catalog/*.html'),*out.glob('projects/*.html')]))+'\n</urlset>')
-(out/'404.html').write_text(f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Страница не найдена — MATERIA</title>
-<link rel="stylesheet" href="{origin}style.css"></head>
-<body class="missing"><main class="wrap"><a class="brand" href="{origin}" aria-label="MATERIA">{logo}</a>
-<div><p>404</p><h1>Страница не найдена</h1><a class="line-link" href="{origin}">Вернуться на главную {right}</a></div></main></body></html>""")
+from extras import extra_pages
+extra_pages(page,cta,ne,right,data)
+localized_pages(root,out,data,pages,origin)
