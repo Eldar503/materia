@@ -38,7 +38,7 @@ def language_menu(lang,name,prefix,origin):
     for l,(label,short,_,_) in LANG.items():
         current=' aria-current="page"' if l==lang else ''
         target=prefix+folder(l)+name if name!='404.html' else url(origin,l,'index.html')
-        items+=f'<a href="{target}" hreflang="{l}" lang="{l}"{current}>{label}</a>'
+        items+=f'<a href="{target}" hreflang="{l}" lang="{l}" aria-label="{label}"{current}>{label}</a>'
     return f'''<details class="languages"><summary aria-label="{LANG[lang][2]} · {LANG[lang][0]}">{LANG[lang][1]}<svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.4"/></svg></summary><div>{items}</div></details>'''
 
 class LocalHTML(HTMLParser):

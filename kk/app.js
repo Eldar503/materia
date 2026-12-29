@@ -272,7 +272,13 @@
    if(c&&/^(0|[1-9]\d{0,3})$/.test(idx)&&c.items[idx]){
      const title=c.items[idx],spec=(M.specs||{})[c.id+'-'+idx]||{};
      detail(title,spec.image||c.image);
-     if(spec.image)$('.item-photo p').hidden=true;
+     // Bundled scenes are illustrations. Only staff photos replace this caption.
+     if(spec.image&&!spec.image.startsWith('assets/'))$('.item-photo p').hidden=true;
+     const focus={'verde.webp':'95%','dinner.webp':'86%','bathing.webp':'80%'};
+     if(spec.image&&spec.image.startsWith('assets/')){
+       const position=focus[spec.image.slice(7)];
+       if(position)$('.item-photo img').style.objectPosition=position+' 50%';
+     }
      $('[data-up]').href=M.local+'catalog/'+c.id+'.html';
      put('[data-up] span',c.title);
      put('[data-group]',c.title);

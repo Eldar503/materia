@@ -110,6 +110,113 @@
   "tourTerms": "Dates, fees and included services are still being confirmed. Select the categories you’re interested in so the team can discuss the trip with you.",
   "metrikaId": "",
   "projects": [],
-  "specs": {},
+  "specs": {
+    "sofas-0": {
+      "description": "Share the sofa length, seat count and upholstery material. For a corner sofa, mark the corner on your plan.",
+      "image": "assets/sofas.webp"
+    },
+    "sofas-1": {
+      "description": "Give the armchair width and seat depth. A photo of a chair you find comfortable also helps.",
+      "image": "assets/verde.webp"
+    },
+    "sofas-2": {
+      "description": "Send a layout with module dimensions. Mark where you’d like backrests and armrests.",
+      "image": "assets/modular.webp"
+    },
+    "sofas-3": {
+      "description": "Mark walkways and waiting areas on the lobby plan. How many seats does each area need?",
+      "image": "assets/tour.webp",
+      "material": "Frame and upholstery",
+      "size": "Floor area and seat count"
+    },
+    "tables-0": {
+      "description": "How many people should the table seat? Share the dining area dimensions and preferred table shape.",
+      "image": "assets/dinner.webp"
+    },
+    "tables-1": {
+      "description": "Specify the number of chairs, seat height and upholstery material. Do you need armrests?",
+      "image": "assets/chair.webp",
+      "material": "Frame and upholstery",
+      "size": "Seat width, depth and height"
+    },
+    "tables-2": {
+      "description": "Give the tabletop length and width, or the diameter for a round table. Which material do you prefer?",
+      "image": "assets/table.webp",
+      "material": "Tabletop and base",
+      "size": "Shape, width, length and height"
+    },
+    "tables-3": {
+      "description": "Send a floor plan showing table sizes, aisle widths and the number of seats at each table.",
+      "image": "assets/restaurant.webp"
+    },
+    "beds-0": {
+      "description": "Specify the mattress size and headboard height. Mark any nearby outlets on the drawing.",
+      "image": "assets/beds.webp"
+    },
+    "beds-1": {
+      "description": "Share the wardrobe height, width and depth. Would you like hinged or sliding doors?",
+      "image": "assets/wardrobe.webp",
+      "material": "Fronts, frames and hardware",
+      "size": "Section height, width and depth"
+    },
+    "beds-2": {
+      "description": "Send a closet plan with wall and opening dimensions. Mark where you need shelves, rails and drawers.",
+      "image": "assets/closet.webp",
+      "material": "Fronts, frames and hardware",
+      "size": "Section height, width and depth"
+    },
+    "beds-3": {
+      "description": "For each room type, list the room count, bed sizes and furniture needed per room.",
+      "image": "assets/hotel.webp"
+    },
+    "lights-0": {
+      "description": "Share the ceiling height and room dimensions. For a chandelier over a table, add the table length.",
+      "image": "assets/lights.webp"
+    },
+    "lights-1": {
+      "description": "How high should the sconce sit? Mark where the wire comes out on a photo of the wall.",
+      "image": "assets/sconce.webp"
+    },
+    "lights-2": {
+      "description": "What would you like to highlight? Send a photo, the dimensions of the area and a lighting reference.",
+      "image": "assets/lamp.webp"
+    },
+    "finishes-0": {
+      "description": "List the floor area of each room, your preferred flooring and whether you have underfloor heating.",
+      "image": "assets/oak.webp"
+    },
+    "finishes-1": {
+      "description": "For each door, give the opening width and height, wall thickness and which way the door should open.",
+      "image": "assets/door.webp",
+      "material": "Door leaf, finish and hardware",
+      "size": "Opening width and height, wall thickness"
+    },
+    "finishes-2": {
+      "description": "Give the wall and floor areas separately in m² and tell us which tile size you prefer.",
+      "image": "assets/tiles.webp"
+    },
+    "finishes-3": {
+      "description": "Send the dimensions of each wall. Mark windows, doors and sockets on a sketch.",
+      "image": "assets/panels.webp"
+    },
+    "finishes-4": {
+      "description": "Where will the stone go? Give the size and thickness of each piece and mark cutouts on a drawing.",
+      "image": "assets/stone.webp"
+    },
+    "bath-0": {
+      "description": "Will the tub sit against a wall or stand alone? Give the available length and width and mark the drain.",
+      "image": "assets/bathing.webp"
+    },
+    "bath-1": {
+      "description": "Share the vanity width and depth. Will the sink sit on top, be inset or hang on the wall?",
+      "image": "assets/basin.webp"
+    },
+    "bath-2": {
+      "description": "Where will the faucet be mounted? Give the number of mounting holes and the spacing between their centers.",
+      "image": "assets/faucet.webp",
+      "material": "Body and finish",
+      "size": "Spout height and reach"
+    }
+  },
   "officeText": "We’ve worked in Guangzhou for over 20 years. Our own office spans more than 400 m²."
 }
