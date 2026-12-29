@@ -18,12 +18,12 @@ def cta(txt='Получить расчёт',attrs='data-quote',cl=''):
  return f'<button class="action {cl}" {attrs}>{txt} {ne}</button>'
 nav=[('catalog','Каталог'),('projects','Проекты'),('about','О компании'),('tour','Туры в Китай'),('contacts','Контакты')]
 (out/'config.js').write_text('(()=>{const base=document.body.dataset.base;const data=window.MATERIA_LIVE||'+json.dumps(data,ensure_ascii=False)+'; window.MATERIA={...data,base,endpoint:window.MATERIA_SERVER?base+"api/leads":""}})();')
-(out/'assets/icon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#76251c"/><path stroke="#F7F5EF" stroke-width="7" fill="none" d="M13 52V13L32 43 51 13V52"/></svg>')
+(out/'assets/icon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#233A32"/><path stroke="#F7F5F1" stroke-width="7" fill="none" d="M13 52V13L32 43 51 13V52"/></svg>')
 for a,b in [('theme.css','style.css'),('main.js','app.js')]:
  if (root/a).exists():
   (out/b).write_text((root/a).read_text()+'\n'+(root/('company.'+b.split('.')[-1])).read_text())
 
-def page(file,title,desc,content,image='lounge',t=''):
+def page(file,title,desc,content,image='verde',t=''):
  home=file=='index.html'
  prefix='../'*file.count('/')
  main='' if home else prefix+'index.html'
@@ -33,11 +33,12 @@ def page(file,title,desc,content,image='lounge',t=''):
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{e(title)}</title>
-<meta name="description" content="{e(desc)}"><meta name="theme-color" content="#f8f6f0">
+<meta name="description" content="{e(desc)}"><meta name="theme-color" content="#F7F5F1">
 <link rel="canonical" href="{origin+file.replace('index.html','')}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{origin}assets/{image}.webp">
-<meta property="og:type" content="website"><link rel="icon" href="{prefix}assets/icon.svg?v=2">
-<link rel="preload" href="{prefix}assets/playfair-ru.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website"><link rel="icon" href="{prefix}assets/icon.svg?v=3">
+<link rel="preload" href="{prefix}assets/prata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{prefix}assets/onest.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{prefix}style.css"><link rel="stylesheet" href="{prefix}quote.css">
 <script defer src="{prefix}api/runtime.js"></script>
 <script defer src="{prefix}config.js"></script><script defer src="{prefix}quote.js"></script><script defer src="{prefix}app.js"></script>
@@ -72,7 +73,7 @@ def page(file,title,desc,content,image='lounge',t=''):
    head=head.replace(prefix+asset+'"',prefix+asset+'?v='+v+'"')
  path=out/file;path.parent.mkdir(exist_ok=True,parents=True);path.write_text(head+'<main id="main-content">'+content+'</main>'+foot)
 skyline=(root/'skyline.svg').read_text()
-slides=''.join(f'<img class="slide {"current" if i==0 else ""}" alt="{name}" src="assets/{key}.webp" aria-hidden="{str(bool(i)).lower()}" decoding="async" fetchpriority="{"high" if not i else "low"}">' for i,(key,name) in enumerate([('lounge','Кресло из красного бархата под дугой торшера'),('dinner','Деревянный стол и стулья у окна'),('rest','Кровать с мягким изголовьем в спальне'),('bathing','Ванна из светлого камня у окна в сад')]))
+slides=''.join(f'<img class="slide {"current" if i==0 else ""}" alt="{name}" src="assets/{key}.webp" aria-hidden="{str(bool(i)).lower()}" decoding="async" fetchpriority="{"high" if not i else "low"}">' for i,(key,name) in enumerate([('verde','Кресло из тёмно-зелёного бархата под дугой торшера'),('dinner','Деревянный стол и стулья у окна'),('rest','Кровать с мягким изголовьем в спальне'),('bathing','Ванна из светлого камня у окна в сад')]))
 arrowlong=svg('M1 10h36m-9-9 9 9-9 9','long','0 0 39 20')
 plus=svg('M4 12h16M12 4v16')
 hero=f'''<div class="hero" role="region" aria-roledescription="карусель" aria-label="Интерьеры">
@@ -83,7 +84,7 @@ hero=f'''<div class="hero" role="region" aria-roledescription="карусель"
 <div class="hero-body wrap">
 <h1>Интерьеры<br>из Китая</h1>
 <p class="lead">Подбираем мебель, свет и материалы на&nbsp;фабриках Китая. Доставляем заказы в&nbsp;Казахстан и&nbsp;Кыргызстан.</p>
-<a class="action explore" href="#catalog">Смотреть каталог {arrowlong}</a>
+<div class="cover-actions">{cta(cl='explore')}<a class="line-link" href="#catalog">Смотреть каталог</a></div>
 </div>
 <div class="wrap hero-foot">
 <div class="indicator">
@@ -123,7 +124,7 @@ faqs=[('Что нужно для первого расчёта?','Укажите
 faq='<section id="faq"><div class="wrap split"><h2>Частые вопросы</h2><div>'+''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q,a in faqs)+'</div></div></section>'
 reviews='<section id="reviews" hidden><div class="wrap"><h2>Отзывы клиентов</h2><div class="reviews"></div></div></section>'
 social='<section id="social" hidden><div class="wrap"><h2>Следите за нашей работой в Китае</h2><div class="posts"></div><div class="socials"></div></div></section>'
-page('index.html','MATERIA — комплектация интерьеров из Китая','Мебель, свет и отделочные материалы напрямую с фабрик Китая для домов, отелей и коммерческих объектов в Казахстане и Кыргызстане.',hero+stats+clients+catalog+projects+(root/'company.html').read_text()+steps+tour+reviews+faq+social)
+page('index.html','MATERIA — комплектация интерьеров из Китая','Мебель, свет и отделочные материалы напрямую с фабрик Китая для домов, отелей и коммерческих объектов в Казахстане и Кыргызстане.',hero+stats+clients+catalog+steps+projects+(root/'company.html').read_text()+tour+reviews+faq+social)
 for i,c in enumerate(cats):
  key=c['id'];title=e(c['title']);d=e(c['description'])
  subcats=''.join(f'<button data-item="{e(x)}" aria-pressed="false"><span>{e(x)}</span><i></i></button>' for x in c['items'])
